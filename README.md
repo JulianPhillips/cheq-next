@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CHEQ Automated Threat Mitigation Pipeline
 
-## Getting Started
+Prototype pipeline + dashboard for the CHEQ Customer Success Engineering assignment.
+It ingests traffic logs, applies detection rules, simulates remediation, and
+visualizes proof-of-value metrics.
 
-First, run the development server:
+## Quick Start (Step by Step)
 
+1. Install dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Start the dev server
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Open the app
+```
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. The page automatically calls `/api/pipeline` once on load. That route:
+   - Parses the CSV
+   - Applies detection rules (velocity, impossible behavior, bot UA, geofence)
+   - Scores sessions and assigns verdicts
+   - Writes remediation output to `blocked_ips.json`
+   - Writes processed output to `processed_sessions.json`
 
-## Learn More
+## Read These Files
 
-To learn more about Next.js, take a look at the following resources:
+- `setup.md` for a longer-form run guide
+- `customer_email.md` for the one-paragraph customer summary
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Output Files
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The following files are generated on each page load and can be deleted safely:
 
-## Deploy on Vercel
+- `blocked_ips.json` (simulated firewall updates)
+- `processed_sessions.json` (full processed dataset)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+If deleted, they will be regenerated the next time the client loads the app.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Data Source Note
+
+The assignment endpoint (`https://cheq.free.nf/sample-traffic-data.csv`) returns
+an HTML challenge page when fetched from server-side code. To keep the pipeline
+reliable, the API route reads the downloaded `sample-traffic-data.csv` from the
+project root as a fallback. This is documented inline in `app/api/pipeline/route.ts`.
